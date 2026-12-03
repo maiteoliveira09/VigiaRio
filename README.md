@@ -1,0 +1,34 @@
+﻿# VigíaRío Iquitos
+
+Plataforma de monitoreo de niveles de los ríos Amazonas, Itaya y Nanay y atención de incidencias.
+
+## Requisitos
+Docker Desktop y Git.
+
+## Configuración
+1. Copiar `.env.example` a `.env`.
+2. Completar `MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE` y `JWT_SECRET`.
+3. Ejecutar `docker compose up --build -d`.
+4. Abrir http://localhost:8080. API: http://localhost:3000.
+
+## API
+- POST `/api/auth/registro`
+- POST `/api/auth/login`
+- GET `/api/auth/perfil`
+- GET/POST/PUT/DELETE `/api/sectores`
+- POST `/api/lecturas`; GET `/api/lecturas?rio=&desde=&hasta=`
+- GET `/api/alertas?activa=true`
+- POST/GET `/api/reportes`
+- PATCH `/api/reportes/:id/estado`
+- GET `/api/reportes/:id/atenciones`
+- GET `/api/estadisticas`
+- GET/PATCH `/api/usuarios`
+
+Todas las rutas salvo registro/login y health requieren `Authorization: Bearer <token>`.
+Roles: `admin`, `brigadista`, `vecino`.
+
+## Regla de alertas
+La API compara `nivel_m - cota_m` por sector del río. Roja >= 0; naranja >= -0.50; amarilla >= -1.00; sin alerta por debajo de -1. La lectura y las alertas se procesan en una transacción.
+
+## Importante
+Los usuarios semilla deben tener hashes bcrypt válidos. No se deben publicar `.env`, contraseñas ni tokens. Los PR y revisiones de Git deben corresponder a trabajo real del equipo.

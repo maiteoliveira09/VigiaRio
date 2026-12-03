@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(120) NOT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
     rol ENUM('admin','brigadista','vecino') NOT NULL DEFAULT 'vecino',
     activo BOOLEAN NOT NULL DEFAULT TRUE,
     creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -20,17 +20,19 @@ CREATE TABLE IF NOT EXISTS sectores (
     distrito ENUM('Iquitos','Belen','Punchana','San Juan') NOT NULL,
     rio ENUM('Amazonas','Itaya','Nanay') NOT NULL,
     referencia VARCHAR(255),
-    cota_alerta DECIMAL(7,2) NOT NULL,
+    cota_m DECIMAL(7,2) NOT NULL,
+    latitud DECIMAL(10,7) NULL,
+    longitud DECIMAL(10,7) NULL,
     activo BOOLEAN NOT NULL DEFAULT TRUE
 );
 
 CREATE TABLE IF NOT EXISTS lecturas_nivel (
     id INT AUTO_INCREMENT PRIMARY KEY,
     rio ENUM('Amazonas','Itaya','Nanay') NOT NULL,
-    nivel DECIMAL(7,2) NOT NULL,
+    nivel_m DECIMAL(7,2) NOT NULL,
     fecha_hora DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    usuario_id INT,
-    CONSTRAINT fk_lectura_usuario FOREIGN KEY (usuario_id)
+    registrado_por INT NULL,
+    CONSTRAINT fk_lectura_usuario FOREIGN KEY (registrado_por)
         REFERENCES usuarios(id) ON DELETE SET NULL,
     INDEX idx_lecturas_fecha (fecha_hora)
 );
@@ -51,15 +53,16 @@ CREATE TABLE IF NOT EXISTS alertas (
 
 CREATE TABLE IF NOT EXISTS reportes (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    usuario_id INT NOT NULL,
+    vecino_id INT NOT NULL,
     sector_id INT NOT NULL,
     tipo ENUM('inundacion','vivienda_afectada','agua','viveres','evacuacion') NOT NULL,
     descripcion TEXT NOT NULL,
     direccion VARCHAR(255) NOT NULL,
+    foto_url VARCHAR(500) NULL,
     estado ENUM('pendiente','en_atencion','atendido') NOT NULL DEFAULT 'pendiente',
     creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     actualizado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    CONSTRAINT fk_reporte_usuario FOREIGN KEY (usuario_id)
+    CONSTRAINT fk_reporte_usuario FOREIGN KEY (vecino_id)
         REFERENCES usuarios(id) ON DELETE RESTRICT,
     CONSTRAINT fk_reporte_sector FOREIGN KEY (sector_id)
         REFERENCES sectores(id) ON DELETE RESTRICT,
@@ -78,4 +81,3 @@ CREATE TABLE IF NOT EXISTS atenciones (
     CONSTRAINT fk_atencion_brigadista FOREIGN KEY (brigadista_id)
         REFERENCES usuarios(id) ON DELETE RESTRICT
 );
-

@@ -7,9 +7,14 @@ const pool = mysql.createPool({
     user: process.env.DB_USER || "root",
     password: process.env.DB_PASSWORD || "",
     database: process.env.DB_NAME || "vigia_rio",
+
     waitForConnections: true,
     connectionLimit: 10,
-    queueLimit: 0
+    queueLimit: 0,
+
+    // Recuperación de clave pública para MySQL 8
+    // Uso previsto: red local de Docker durante desarrollo.
+    allowPublicKeyRetrieval: true
 });
 
 module.exports = pool;

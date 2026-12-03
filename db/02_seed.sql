@@ -1,27 +1,33 @@
 ﻿USE vigia_rio;
 
--- Tres usuarios: administrador, brigadista y vecino.
--- La contraseña de los tres será: VigiaRio2026!
-INSERT INTO usuarios (id, nombre, email, password, rol) VALUES
+-- 9 usuarios: 3 por cada rol.
+-- Contraseña de todas las cuentas: VigiaRio2026!
+INSERT INTO usuarios (id, nombre, email, password_hash, rol) VALUES
 (1, 'Administrador General', 'admin@vigiar.io', '$2b$10$wB8lprjJJhGTIbp1qdllg./K2zOqbv12mVOxssQpihjUgkihwHgoq', 'admin'),
 (2, 'Brigadista Principal', 'brigadista@vigiar.io', '$2b$10$wB8lprjJJhGTIbp1qdllg./K2zOqbv12mVOxssQpihjUgkihwHgoq', 'brigadista'),
-(3, 'Vecino de Iquitos', 'vecino@vigiar.io', '$2b$10$wB8lprjJJhGTIbp1qdllg./K2zOqbv12mVOxssQpihjUgkihwHgoq', 'vecino');
+(3, 'Vecino de Iquitos', 'vecino@vigiar.io', '$2b$10$wB8lprjJJhGTIbp1qdllg./K2zOqbv12mVOxssQpihjUgkihwHgoq', 'vecino'),
+(4, 'Administrador 2', 'admin2@vigiar.io', '$2b$10$wB8lprjJJhGTIbp1qdllg./K2zOqbv12mVOxssQpihjUgkihwHgoq', 'admin'),
+(5, 'Administrador 3', 'admin3@vigiar.io', '$2b$10$wB8lprjJJhGTIbp1qdllg./K2zOqbv12mVOxssQpihjUgkihwHgoq', 'admin'),
+(6, 'Brigadista 2', 'brigadista2@vigiar.io', '$2b$10$wB8lprjJJhGTIbp1qdllg./K2zOqbv12mVOxssQpihjUgkihwHgoq', 'brigadista'),
+(7, 'Brigadista 3', 'brigadista3@vigiar.io', '$2b$10$wB8lprjJJhGTIbp1qdllg./K2zOqbv12mVOxssQpihjUgkihwHgoq', 'brigadista'),
+(8, 'Vecino 2', 'vecino2@vigiar.io', '$2b$10$wB8lprjJJhGTIbp1qdllg./K2zOqbv12mVOxssQpihjUgkihwHgoq', 'vecino'),
+(9, 'Vecino 3', 'vecino3@vigiar.io', '$2b$10$wB8lprjJJhGTIbp1qdllg./K2zOqbv12mVOxssQpihjUgkihwHgoq', 'vecino');
 
--- Diez sectores de los cuatro distritos.
-INSERT INTO sectores (id, nombre, distrito, rio, referencia, cota_alerta) VALUES
-(1, 'Belén Bajo', 'Belen', 'Amazonas', 'Zona baja de Belén', 116.00),
-(2, 'Belén Zona Alta', 'Belen', 'Amazonas', 'Zona alta de Belén', 117.00),
-(3, 'Puerto Santa Rosa', 'Belen', 'Amazonas', 'Sector portuario', 116.50),
-(4, 'Punchana Centro', 'Punchana', 'Nanay', 'Centro de Punchana', 117.00),
-(5, 'Bellavista Nanay', 'Punchana', 'Nanay', 'Ribera del Nanay', 116.50),
-(6, 'Moronacocha', 'Iquitos', 'Itaya', 'Zona de Moronacocha', 117.00),
-(7, 'Centro de Iquitos', 'Iquitos', 'Itaya', 'Zona céntrica', 118.00),
-(8, 'Versalles', 'Iquitos', 'Nanay', 'Zona de Versalles', 117.00),
-(9, 'San Juan Centro', 'San Juan', 'Itaya', 'Centro de San Juan', 117.50),
-(10, 'Santo Tomás', 'San Juan', 'Nanay', 'Sector Santo Tomás', 116.50);
+-- 10 sectores de los cuatro distritos.
+INSERT INTO sectores (id, nombre, distrito, rio, referencia, cota_m, latitud, longitud) VALUES
+(1, 'Belén Bajo', 'Belen', 'Amazonas', 'Zona baja de Belén', 116.00, -3.7550000, -73.2450000),
+(2, 'Belén Zona Alta', 'Belen', 'Amazonas', 'Zona alta de Belén', 117.00, -3.7480000, -73.2400000),
+(3, 'Puerto Santa Rosa', 'Belen', 'Amazonas', 'Sector portuario', 116.50, -3.7700000, -73.2300000),
+(4, 'Punchana Centro', 'Punchana', 'Nanay', 'Centro de Punchana', 117.00, -3.7200000, -73.2500000),
+(5, 'Bellavista Nanay', 'Punchana', 'Nanay', 'Ribera del Nanay', 116.50, -3.7100000, -73.2600000),
+(6, 'Moronacocha', 'Iquitos', 'Itaya', 'Zona de Moronacocha', 117.00, -3.7400000, -73.2700000),
+(7, 'Centro de Iquitos', 'Iquitos', 'Itaya', 'Zona céntrica', 118.00, -3.7500000, -73.2500000),
+(8, 'Versalles', 'Iquitos', 'Nanay', 'Zona de Versalles', 117.00, -3.7200000, -73.2700000),
+(9, 'San Juan Centro', 'San Juan', 'Itaya', 'Centro de San Juan', 117.50, -3.7800000, -73.2800000),
+(10, 'Santo Tomás', 'San Juan', 'Nanay', 'Sector Santo Tomás', 116.50, -3.8000000, -73.3000000);
 
--- Quince lecturas de ejemplo: cinco por cada río.
-INSERT INTO lecturas_nivel (rio, nivel, fecha_hora, usuario_id) VALUES
+-- 15 lecturas de ejemplo: cinco por cada río.
+INSERT INTO lecturas_nivel (rio, nivel_m, fecha_hora, registrado_por) VALUES
 ('Amazonas', 115.80, DATE_SUB(NOW(), INTERVAL 5 HOUR), 2),
 ('Amazonas', 116.10, DATE_SUB(NOW(), INTERVAL 4 HOUR), 2),
 ('Amazonas', 116.30, DATE_SUB(NOW(), INTERVAL 3 HOUR), 2),
@@ -38,9 +44,9 @@ INSERT INTO lecturas_nivel (rio, nivel, fecha_hora, usuario_id) VALUES
 ('Nanay', 116.60, DATE_SUB(NOW(), INTERVAL 2 HOUR), 2),
 ('Nanay', 116.80, NOW(), 2);
 
--- Treinta reportes de ejemplo distribuidos entre los sectores.
+-- 30 reportes de ejemplo.
 INSERT INTO reportes
-(usuario_id, sector_id, tipo, descripcion, direccion, estado, creado_en)
+(vecino_id, sector_id, tipo, descripcion, direccion, foto_url, estado, creado_en)
 SELECT
     3,
     MOD(n.numero - 1, 10) + 1,
@@ -53,6 +59,7 @@ SELECT
     END,
     CONCAT('Reporte de prueba número ', n.numero, ' para VigíaRío'),
     CONCAT('Dirección de prueba ', n.numero),
+    NULL,
     CASE
         WHEN n.numero <= 10 THEN 'pendiente'
         WHEN n.numero <= 20 THEN 'en_atencion'
@@ -72,7 +79,7 @@ FROM (
     UNION ALL SELECT 28 UNION ALL SELECT 29 UNION ALL SELECT 30
 ) AS n;
 
--- Registrar la primera atención de los reportes 11 al 30.
+-- Atenciones de los reportes 11 al 30.
 INSERT INTO atenciones (reporte_id, brigadista_id, accion, fecha_hora)
 SELECT
     id,
@@ -81,4 +88,3 @@ SELECT
     DATE_ADD(creado_en, INTERVAL 30 MINUTE)
 FROM reportes
 WHERE id BETWEEN 11 AND 30;
-
