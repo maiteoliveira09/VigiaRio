@@ -1,0 +1,144 @@
+﻿{
+    "variable":  [
+                     {
+                         "key":  "baseUrl",
+                         "value":  "http://localhost:3000/api"
+                     },
+                     {
+                         "key":  "token",
+                         "value":  ""
+                     }
+                 ],
+    "info":  {
+                 "description":  "Pruebas de autenticación, sectores, lecturas, alertas, reportes y estadísticas.",
+                 "name":  "VigiaRio Iquitos - API",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "item":  [
+                 {
+                     "name":  "Health",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{baseUrl}}/health",
+                                     "header":  [
+
+                                                ]
+                                 }
+                 },
+                 {
+                     "request":  {
+                                     "url":  "{{baseUrl}}/auth/login",
+                                     "method":  "POST",
+                                     "body":  {
+                                                  "raw":  "{\n  \"email\": \"admin@vigiar.io\",\n  \"password\": \"REEMPLAZAR_CON_LA_CLAVE_DE_PRUEBA\"\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              },
+                                                  "mode":  "raw"
+                                              },
+                                     "header":  [
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 },
+                     "name":  "Iniciar sesión",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "if (pm.response.code === 200) {",
+                                                                   "  const r = pm.response.json();",
+                                                                   "  const d = r.datos || r.data || r;",
+                                                                   "  if (d.token) pm.collectionVariables.set(\u0027token\u0027, d.token);",
+                                                                   "}"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "Listar sectores",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{baseUrl}}/sectores",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Authorization",
+                                                        "value":  "Bearer {{token}}"
+                                                    }
+                                                ]
+                                 }
+                 },
+                 {
+                     "name":  "Listar lecturas",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{baseUrl}}/lecturas",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Authorization",
+                                                        "value":  "Bearer {{token}}"
+                                                    }
+                                                ]
+                                 }
+                 },
+                 {
+                     "name":  "Listar alertas",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{baseUrl}}/alertas?activa=true",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Authorization",
+                                                        "value":  "Bearer {{token}}"
+                                                    }
+                                                ]
+                                 }
+                 },
+                 {
+                     "name":  "Listar reportes",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{baseUrl}}/reportes?page=1\u0026limit=50",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Authorization",
+                                                        "value":  "Bearer {{token}}"
+                                                    }
+                                                ]
+                                 }
+                 },
+                 {
+                     "name":  "Estadísticas del dashboard",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{baseUrl}}/estadisticas",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Authorization",
+                                                        "value":  "Bearer {{token}}"
+                                                    }
+                                                ]
+                                 }
+                 },
+                 {
+                     "name":  "Listar usuarios (admin)",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{baseUrl}}/usuarios",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Authorization",
+                                                        "value":  "Bearer {{token}}"
+                                                    }
+                                                ]
+                                 }
+                 }
+             ]
+}

@@ -1,4 +1,4 @@
-﻿const vigiaRoutes = require("./routes/vigia.routes");
+const vigiaRoutes = require("./routes/vigia.routes");
 require("dotenv").config();
 const express=require("express");
 const cors=require("cors");
@@ -13,9 +13,8 @@ app.get("/",(req,res)=>res.json({proyecto:"VigíaRío Iquitos",mensaje:"API func
 app.use("/api/health",require("./routes/health.routes"));
 app.use("/api/auth",require("./routes/auth.routes"));
 app.use('/api', vigiaRoutes);
-app.use("/api",require("./routes/modulos.routes"));
+
 app.use((req,res)=>res.status(404).json({error:true,mensaje:"Ruta no encontrada",detalles:[]}));
 app.use(require("./middlewares/error.middleware"));
 const PORT=process.env.PORT||3000;
 app.listen(PORT,()=>console.log(`VigíaRío API en puerto ${PORT}`));
-

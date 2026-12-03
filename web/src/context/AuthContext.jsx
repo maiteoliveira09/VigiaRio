@@ -5,30 +5,34 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem("vigia_token"));
+
   const [usuario, setUsuario] = useState(() => {
-    try { return JSON.parse(localStorage.getItem("vigia_usuario") || "null"); }
-    catch { return null; }
+    try {
+      return JSON.parse(localStorage.getItem("vigia_usuario") || "null");
+    } catch {
+      return null;
+    }
   });
 
   async function login(email, password) {
     const response = await api.post("/auth/login", { email, password });
-    const data = response.data;
-    const nuevoToken = data.token || data.accessToken || data.data?.token;
-    const nuevoUsuario = data.usuario || data.user || data.data?.usuario || data.data?.user;
 
-    if (!nuevoToken) throw new Error("La API no devolvió un token. Revisa la respuesta del login.");
+    const respuesta = response.data || {};
+    const data = respuesta.datos || respuesta.data || respuesta;
 
-    const perfil = nuevoUsuario || {
-      id: data.id,
-      nombre: data.nombre,
-      email: data.email || email,
-      rol: data.rol
-    };
+    const nuevoToken = data.token || data.accessToken;
+    const perfil = data.usuario || data.user;
+
+    if (!nuevoToken || !perfil) {
+      throw new Error("La API no devolvió correctamente el token y el usuario.");
+    }
 
     localStorage.setItem("vigia_token", nuevoToken);
     localStorage.setItem("vigia_usuario", JSON.stringify(perfil));
+
     setToken(nuevoToken);
     setUsuario(perfil);
+
     return perfil;
   }
 

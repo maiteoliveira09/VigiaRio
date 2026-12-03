@@ -1,11 +1,11 @@
-﻿const express = require("express");
+const express = require("express");
 const jwt = require("jsonwebtoken");
 const mysql = require("mysql2/promise");
 
 const router = express.Router();
 
 const dbModule = require("../config/db");
-const pool = dbModule.pool || dbModule.default || dbModule;
+const pool = dbModule;
 
 const auth = (req, res, next) => {
   try {
@@ -312,7 +312,17 @@ router.get("/estadisticas", auth, roles("admin", "brigadista"), async (req, res)
       "SELECT tipo,estado,COUNT(*) total FROM reportes GROUP BY tipo,estado"
     );
 
-    res.json({ resumen: resumen[0], sectores, lecturas, reportes_por_tipo_estado: tipos });
+    const [promedios] = await pool.execute(
+      "SELECT * FROM v_promedio_atencion_tipo"
+    );
+
+    res.json({
+      resumen: resumen[0],
+      sectores,
+      lecturas,
+      reportes_por_tipo_estado: tipos,
+      promedios_atencion: promedios
+    });
   } catch (e) { error(res, e); }
 });
 
