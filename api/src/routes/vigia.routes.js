@@ -1,4 +1,4 @@
-const express = require("express");
+﻿const express = require("express");
 const jwt = require("jsonwebtoken");
 const mysql = require("mysql2/promise");
 
@@ -159,7 +159,7 @@ router.get("/lecturas", auth, async (req, res) => {
   } catch (e) { error(res, e); }
 });
 
-router.get("/alertas", async (req, res) => {
+router.get("/alertas", auth, async (req, res) => {
   try {
     const activa = req.query.activa === "false" ? 0 : 1;
     const [rows] = await pool.execute(
@@ -361,3 +361,5 @@ router.patch("/usuarios/:id", auth, roles("admin"), async (req, res) => {
 });
 
 module.exports = router;
+
+
