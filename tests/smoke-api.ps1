@@ -48,10 +48,11 @@ catch {
 $pass = $null
 
 if ($errores -eq 0) {
-    "RESULTADO: TODAS LAS PRUEBAS PASARON" | Set-Content ".\evidencias\resultado-pruebas.txt"
+    "RESULTADO: TODAS LAS PRUEBAS PASARON" | Set-Content (Join-Path $PSScriptRoot "..\evidencias\resultado-pruebas.txt")
     Write-Host "`nTODAS LAS PRUEBAS PASARON" -ForegroundColor Green
 } else {
-    "RESULTADO: $errores PRUEBAS FALLARON" | Set-Content ".\evidencias\resultado-pruebas.txt"
+    "RESULTADO: $errores PRUEBAS FALLARON" | Set-Content (Join-Path $PSScriptRoot "..\evidencias\resultado-pruebas.txt")
     Write-Host "`nHay $errores pruebas fallidas." -ForegroundColor Red
 }
+
 
