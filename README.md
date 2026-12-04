@@ -1,201 +1,483 @@
-﻿# VigíaRío Iquitos
+﻿# 🌊 VigíaRío Iquitos
 
-Plataforma de monitoreo de niveles de los ríos Amazonas, Itaya y Nanay y atención de incidencias.
+### Plataforma de monitoreo de niveles de los ríos y gestión de incidencias
 
-## Requisitos
-Docker Desktop y Git.
+VigíaRío Iquitos es una plataforma Full Stack orientada al monitoreo de los niveles de los ríos Amazonas, Itaya y Nanay, y a la gestión de incidencias relacionadas con posibles situaciones de riesgo.
 
-## Configuración
-1. Copiar `.env.example` a `.env`.
-2. Completar `MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE` y `JWT_SECRET`.
-3. Ejecutar `docker compose up --build -d`.
-4. Abrir http://localhost:8080. API: http://localhost:3000.
+El sistema permite organizar la información de los sectores monitoreados, registrar lecturas del nivel del río, consultar alertas y gestionar reportes mediante una aplicación web conectada a una API REST y una base de datos MySQL.
 
-## API
-- POST `/api/auth/registro`
-- POST `/api/auth/login`
-- GET `/api/auth/perfil`
-- GET/POST/PUT/DELETE `/api/sectores`
-- POST `/api/lecturas`; GET `/api/lecturas?rio=&desde=&hasta=`
-- GET `/api/alertas?activa=true`
-- POST/GET `/api/reportes`
-- PATCH `/api/reportes/:id/estado`
-- GET `/api/reportes/:id/atenciones`
-- GET `/api/estadisticas`
-- GET/PATCH `/api/usuarios`
+---
 
-Todas las rutas salvo registro/login y health requieren `Authorization: Bearer <token>`.
-Roles: `admin`, `brigadista`, `vecino`.
+## 📌 Índice
 
-## Regla de alertas
-La API compara `nivel_m - cota_m` por sector del río. Roja >= 0; naranja >= -0.50; amarilla >= -1.00; sin alerta por debajo de -1. La lectura y las alertas se procesan en una transacción.
+1. Descripción del proyecto
+2. Objetivos
+3. Tecnologías utilizadas
+4. Arquitectura general
+5. Estructura del repositorio
+6. Funcionalidades principales
+7. Roles de usuario
+8. Regla de generación de alertas
+9. API y endpoints
+10. Base de datos
+11. Instalación y ejecución
+12. Configuración de variables de entorno
+13. Pruebas del sistema
+14. Seguridad
+15. Solución de problemas
+16. Control de versiones
 
-## Importante
-Los usuarios semilla deben tener hashes bcrypt válidos. No se deben publicar `.env`, contraseñas ni tokens. Los PR y revisiones de Git deben corresponder a trabajo real del equipo.
+---
 
-## Ejecución de pruebas de API
+## 1. Descripción del proyecto
 
-Con Docker y la API en funcionamiento, ejecutar desde la carpeta `api`:
+VigíaRío busca facilitar el seguimiento de las condiciones de los ríos de la ciudad de Iquitos mediante una plataforma centralizada.
+
+La aplicación integra información de monitoreo y herramientas para registrar y consultar incidencias. De esta manera, los usuarios pueden acceder a información organizada y los responsables del sistema pueden realizar el seguimiento de los reportes y las alertas.
+
+El proyecto está organizado en tres componentes principales:
+
+- **Frontend:** interfaz web para interactuar con el sistema.
+- **Backend:** API REST que procesa las solicitudes y aplica las reglas del sistema.
+- **Base de datos:** almacenamiento de usuarios, sectores, lecturas, alertas y reportes.
+
+## 2. Objetivos
+
+### Objetivo general
+
+Desarrollar una plataforma web para el monitoreo de niveles de los ríos y la gestión de incidencias en Iquitos.
+
+### Objetivos específicos
+
+- Organizar la información de los sectores de monitoreo.
+- Registrar y consultar lecturas del nivel del río.
+- Identificar condiciones de alerta mediante reglas de evaluación.
+- Facilitar el registro y seguimiento de reportes.
+- Administrar el acceso de usuarios según sus roles.
+- Centralizar la información mediante una API y una base de datos.
+- Facilitar la instalación y ejecución mediante Docker.
+
+## 3. Tecnologías utilizadas
+
+| Tecnología | Utilización |
+|---|---|
+| JavaScript | Desarrollo de la aplicación |
+| Node.js | Entorno de ejecución del backend |
+| Express | Construcción de la API REST |
+| React | Desarrollo de la interfaz web |
+| MySQL | Gestión de la base de datos |
+| Docker | Contenedores de los servicios |
+| Docker Compose | Orquestación de los servicios |
+| Git | Control de versiones |
+| GitHub | Repositorio y colaboración |
+| Postman | Pruebas manuales de API |
+
+## 4. Arquitectura general
+
+El proyecto utiliza una arquitectura Full Stack con separación entre la interfaz, los servicios del servidor y el almacenamiento de información.
+
+### Frontend
+
+Es la parte visual del sistema. Permite al usuario interactuar con las funcionalidades disponibles y realizar solicitudes al backend.
+
+### Backend
+
+Es responsable de recibir las solicitudes, validar el acceso, procesar las operaciones y comunicarse con la base de datos.
+
+### Base de datos
+
+Almacena la información necesaria para el funcionamiento de la plataforma, incluyendo usuarios, sectores, lecturas, reportes y alertas.
+
+### Comunicación
+
+El frontend consume los servicios del backend mediante solicitudes HTTP a los endpoints de la API REST.
+
+## 5. Estructura del repositorio
+
+```text
+VigiaRio/
+├── api/
+│   ├── docs/
+│   │   └── VigiaRio.postman_collection.json
+│   ├── src/
+│   ├── Dockerfile
+│   └── package.json
+│
+├── web/
+│   ├── src/
+│   ├── public/
+│   ├── Dockerfile
+│   └── package.json
+│
+├── db/
+│   ├── 01_schema.sql
+│   ├── 02_seed.sql
+│   ├── 03_views.sql
+│   └── DER.md
+│
+├── docs/
+│   ├── arquitectura-vigiario.md
+│   └── instalacion-seguridad.md
+│
+├── evidencias/
+│   └── resultado-pruebas.txt
+│
+├── migrations/
+├── tests/
+│   └── smoke-api.ps1
+├── docker-compose.yml
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+## 6. Funcionalidades principales
+
+### 6.1 Autenticación
+
+- Registro de usuarios.
+- Inicio de sesión.
+- Consulta del perfil autenticado.
+- Acceso mediante token.
+
+### 6.2 Gestión de sectores
+
+- Consulta de sectores.
+- Registro de sectores.
+- Actualización de información.
+- Eliminación de registros.
+
+### 6.3 Lecturas del nivel del río
+
+- Registro de nuevas lecturas.
+- Consulta de mediciones.
+- Filtrado por río.
+- Consulta por rango de fechas.
+
+### 6.4 Alertas
+
+- Consulta de alertas.
+- Filtrado de alertas activas.
+- Clasificación según los niveles establecidos.
+- Acceso protegido mediante autenticación.
+
+### 6.5 Reportes e incidencias
+
+- Registro de reportes.
+- Consulta de reportes.
+- Actualización del estado de un reporte.
+- Consulta de las atenciones asociadas.
+
+### 6.6 Estadísticas
+
+Consulta de información resumida para facilitar el seguimiento de los datos registrados.
+
+### 6.7 Administración de usuarios
+
+Consulta y actualización de información de usuarios mediante los servicios disponibles y sus respectivos permisos.
+
+## 7. Roles de usuario
+
+El sistema contempla los siguientes roles:
+
+| Rol | Descripción |
+|---|---|
+| admin | Administración del sistema y sus funcionalidades autorizadas |
+| brigadista | Acceso a las funcionalidades correspondientes a la atención y seguimiento |
+| vecino | Acceso a las funcionalidades habilitadas para los usuarios |
+
+El acceso a las operaciones se controla mediante autenticación y permisos por rol.
+
+## 8. Regla de generación de alertas
+
+La API evalúa la diferencia entre el nivel registrado y la cota correspondiente al sector.
+
+**Fórmula:**
+
+`diferencia = nivel_m - cota_m`
+
+Los umbrales definidos son:
+
+| Condición | Clasificación |
+|---|---|
+| Diferencia mayor o igual a 0 | Roja |
+| Diferencia mayor o igual a -0.50 y menor que 0 | Naranja |
+| Diferencia mayor o igual a -1.00 y menor que -0.50 | Amarilla |
+| Diferencia menor que -1.00 | Sin alerta |
+
+El procesamiento de la lectura y las alertas se realiza mediante una transacción para mantener la consistencia de la información.
+
+## 9. API y endpoints
+
+La API utiliza rutas HTTP para permitir la comunicación entre el frontend y el backend.
+
+**Dirección local de la API:**
+
+`http://localhost:3000`
+
+### Autenticación
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| POST | `/api/auth/registro` | Registrar usuario |
+| POST | `/api/auth/login` | Iniciar sesión |
+| GET | `/api/auth/perfil` | Consultar perfil |
+
+### Sectores
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/api/sectores` | Consultar sectores |
+| POST | `/api/sectores` | Registrar sector |
+| PUT | `/api/sectores` | Actualizar sector |
+| DELETE | `/api/sectores` | Eliminar sector |
+
+### Lecturas
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| POST | `/api/lecturas` | Registrar lectura |
+| GET | `/api/lecturas?rio=&desde=&hasta=` | Consultar lecturas con filtros |
+
+### Alertas
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/api/alertas?activa=true` | Consultar alertas activas |
+
+### Reportes
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| POST | `/api/reportes` | Registrar reporte |
+| GET | `/api/reportes` | Consultar reportes |
+| PATCH | `/api/reportes/:id/estado` | Actualizar estado |
+| GET | `/api/reportes/:id/atenciones` | Consultar atenciones |
+
+### Estadísticas y usuarios
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/api/estadisticas` | Consultar estadísticas |
+| GET | `/api/usuarios` | Consultar usuarios |
+| PATCH | `/api/usuarios` | Actualizar usuarios |
+
+**Autenticación de solicitudes:** las rutas protegidas utilizan el encabezado:
+
+`Authorization: Bearer <token>`
+
+Las rutas de registro, inicio de sesión y salud están exceptuadas de esta regla, según la configuración de la API.
+
+## 10. Base de datos
+
+VigíaRío utiliza MySQL para almacenar y organizar la información del sistema.
+
+### Entidades principales
+
+- **usuarios:** información de las cuentas y sus roles.
+- **sectores:** sectores de monitoreo y sus datos de ubicación.
+- **lecturas_nivel:** mediciones registradas del nivel del río.
+- **reportes:** incidencias registradas.
+- **alertas:** información de las alertas generadas.
+
+### Scripts SQL
+
+| Archivo | Descripción |
+|---|---|
+| `db/01_schema.sql` | Definición de la estructura |
+| `db/02_seed.sql` | Datos iniciales |
+| `db/03_views.sql` | Vistas para consultas |
+| `db/DER.md` | Diagrama entidad-relación |
+
+Los scripts permiten organizar la creación y preparación de la base de datos.
+
+## 11. Instalación y ejecución
+
+### Requisitos previos
+
+- Git.
+- Docker Desktop.
+- Docker Compose.
+- Navegador web.
+
+### Paso 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/maiteoliveira09/VigiaRio.git
+```
+
+### Paso 2. Ingresar a la carpeta
+
+```bash
+cd VigiaRio
+```
+
+### Paso 3. Configurar las variables de entorno
+
+En PowerShell:
 
 ```powershell
+Copy-Item .env.example .env
+```
+
+Completar los valores necesarios en el archivo `.env`, especialmente:
+
+- `MYSQL_ROOT_PASSWORD`
+- `MYSQL_DATABASE`
+- `JWT_SECRET`
+
+Utilizar valores propios y seguros. No publicar el archivo `.env`.
+
+### Paso 4. Construir e iniciar los servicios
+
+```bash
+docker compose up --build -d
+```
+
+### Paso 5. Consultar los servicios
+
+```bash
+docker compose ps
+```
+
+### Paso 6. Acceder a la aplicación
+
+| Servicio | Dirección |
+|---|---|
+| Aplicación web | http://localhost:8080 |
+| API | http://localhost:3000 |
+
+### Detener los servicios
+
+```bash
+docker compose down
+```
+
+Para consultar los registros:
+
+```bash
+docker compose logs
+```
+
+## 12. Configuración de variables de entorno
+
+Las variables de entorno permiten configurar los servicios sin incluir credenciales directamente en el código.
+
+Se deben configurar los datos de conexión a MySQL y la clave secreta utilizada para la autenticación.
+
+El archivo `.env.example` sirve como referencia para preparar la configuración local.
+
+**Importante:** el archivo `.env` contiene información sensible y no debe subirse al repositorio.
+
+## 13. Pruebas del sistema
+
+El proyecto incluye pruebas automatizadas para comprobar el funcionamiento de los principales servicios de la API.
+
+### Ejecutar las pruebas
+
+Con Docker y la API en funcionamiento, ingresar a la carpeta `api`:
+
+```powershell
+cd api
 npm test
 ```
 
-Las pruebas comprueban:
+### Comprobaciones realizadas
+
 - Disponibilidad de la API.
-- Rechazo del acceso a alertas sin autenticación.
+- Acceso no autenticado a alertas bloqueado.
 - Inicio de sesión.
-- Consulta de sectores y lecturas.
-- Consulta de alertas y reportes.
-- Estadísticas y usuarios.
+- Consulta de sectores.
+- Consulta de lecturas.
+- Consulta de alertas.
+- Consulta de reportes.
+- Consulta de estadísticas.
+- Consulta de usuarios.
 
-El resultado se registra en `evidencias/resultado-pruebas.txt`.
+El resultado registrado se encuentra en:
 
-## Pruebas de API con Postman
+`evidencias/resultado-pruebas.txt`
 
-El proyecto incluye una colección de solicitudes para probar los servicios de VigíaRío.
+### Pruebas manuales con Postman
 
-**Ubicación de la colección:**
+El repositorio incluye la colección:
 
 `api/docs/VigiaRio.postman_collection.json`
 
-### Cómo importar la colección
+Para utilizarla:
 
 1. Abrir Postman.
-2. Seleccionar la opción Import.
-3. Buscar el archivo `api/docs/VigiaRio.postman_collection.json`.
-4. Confirmar la importación.
+2. Seleccionar Import.
+3. Elegir el archivo de la colección.
+4. Importar las solicitudes.
 5. Ejecutar las solicitudes disponibles.
+6. Utilizar el token de autenticación cuando corresponda.
 
-### Recomendaciones
+## 14. Seguridad
 
-- Iniciar los servicios del proyecto antes de realizar las solicitudes.
-- Utilizar el inicio de sesión para obtener el token de autenticación.
-- Enviar el token mediante el encabezado `Authorization: Bearer`.
-- Comprobar las respuestas de la API y los códigos HTTP.
-- No compartir contraseñas ni tokens de acceso.
+El proyecto incorpora medidas para proteger el acceso y la información:
 
-La colección permite realizar pruebas manuales de los servicios disponibles sin modificar el código fuente.
+- Autenticación mediante tokens.
+- Contraseñas almacenadas mediante hashes bcrypt.
+- Control de acceso mediante roles.
+- Protección de rutas privadas.
+- Uso de variables de entorno para información sensible.
+- Restricción del acceso a las alertas mediante autenticación.
 
-## Modelo de base de datos
+Se recomienda mantener actualizadas las dependencias y evitar publicar credenciales, contraseñas o tokens.
 
-VigíaRío utiliza MySQL para almacenar la información del monitoreo y la gestión de reportes.
-
-### Estructura principal
-
-- **usuarios:** almacena las cuentas de acceso y sus roles.
-- **sectores:** registra los sectores de monitoreo y su ubicación.
-- **lecturas_nivel:** almacena las mediciones del nivel del río.
-- **reportes:** registra las incidencias comunicadas por los usuarios.
-- **alertas:** almacena las alertas generadas por el sistema.
-
-### Relaciones
-
-- Un sector puede tener muchas lecturas del nivel del río.
-- Un sector puede tener muchos reportes.
-- Los usuarios pueden registrar reportes.
-- Las alertas se relacionan con la información de monitoreo.
-
-### Archivos SQL
-
-Los scripts de la base de datos se encuentran en la carpeta `db`:
-
-- `01_schema.sql`: creación de la estructura de la base de datos.
-- `02_seed.sql`: inserción de datos iniciales.
-- `03_views.sql`: creación de vistas para consultas y reportes.
-
-El diagrama de relaciones se encuentra en `db/DER.md`.
-
-## Módulos y servicios de la API
-
-La API de VigíaRío organiza sus funcionalidades para facilitar la consulta y administración de la información.
-
-### Servicios disponibles
-
-| Módulo | Funcionalidad |
-|---|---|
-| Salud | Verificar la disponibilidad de la API |
-| Autenticación | Inicio de sesión y acceso mediante token |
-| Sectores | Consultar los sectores registrados |
-| Lecturas | Consultar mediciones del nivel del río |
-| Alertas | Consultar alertas con acceso autenticado |
-| Reportes | Consultar reportes registrados |
-| Estadísticas | Consultar información resumida |
-| Usuarios | Consultar usuarios del sistema |
-
-### Seguridad
-
-- Las rutas protegidas requieren autenticación.
-- El token se envía mediante `Authorization: Bearer`.
-- El acceso a las funcionalidades debe respetar los permisos definidos por roles.
-- Las credenciales y los secretos se configuran mediante variables de entorno.
-
-## Solución de problemas frecuentes
+## 15. Solución de problemas
 
 ### Docker no inicia
-- Verificar que Docker Desktop esté abierto.
-- Comprobar que los contenedores estén disponibles.
-- Revisar los mensajes de error de Docker Compose.
+
+- Abrir Docker Desktop.
+- Comprobar que Docker esté funcionando.
+- Consultar los servicios con `docker compose ps`.
 
 ### La API no responde
-- Verificar que el servicio API esté iniciado.
-- Comprobar la conexión con la base de datos.
-- Revisar las variables de entorno y los registros del servicio.
+
+- Comprobar que el contenedor de la API esté activo.
+- Revisar la conexión con MySQL.
+- Consultar los registros con `docker compose logs api`.
 
 ### Error de autenticación
-- Comprobar que las credenciales sean correctas.
-- Verificar que el token enviado no haya expirado.
-- Utilizar el encabezado `Authorization: Bearer` en las rutas protegidas.
 
-### El frontend no carga
-- Comprobar que el servicio web esté iniciado.
-- Revisar la configuración de conexión con la API.
-- Consultar los registros del contenedor web.
+- Verificar las credenciales.
+- Comprobar que el token sea válido.
+- Enviar el token mediante `Authorization: Bearer`.
 
-### Recomendación
-Consultar los registros de Docker Compose para identificar el servicio que presenta el problema. No publicar archivos `.env`, contraseñas ni tokens.
+### La aplicación web no carga
 
-## Configuración de variables de entorno
+- Comprobar que el servicio web esté activo.
+- Verificar la dirección de conexión con la API.
+- Consultar los registros del servicio web.
 
-La configuración de VigíaRío utiliza variables de entorno para separar los parámetros de ejecución del código fuente.
+## 16. Control de versiones
 
-### Consideraciones
+El proyecto utiliza Git y GitHub para administrar el código fuente y registrar los cambios.
 
-- Configurar las credenciales de MySQL mediante variables de entorno.
-- Definir la clave secreta utilizada para firmar los tokens.
-- Configurar los puertos y direcciones de los servicios.
-- Mantener los valores sensibles fuera del repositorio.
-- Utilizar `.env.example` como referencia de configuración cuando esté disponible.
+**Repositorio:**
 
-### Seguridad
+https://github.com/maiteoliveira09/VigiaRio
 
-No subir archivos `.env` a GitHub. No compartir claves secretas, contraseñas ni tokens. Antes de publicar cambios, comprobar que los archivos sensibles estén excluidos mediante `.gitignore`.
+**Rama principal:** `main`
 
-## Organización del proyecto
+**Versión:** `1.0.0`
 
-El repositorio VigíaRío utiliza una estructura organizada por componentes:
+**Etiqueta:** `v1.0.0`
 
-- `api/`: aplicación backend y servicios REST.
-- `web/`: aplicación frontend.
-- `db/`: scripts SQL y modelo de datos.
-- `docs/`: documentación técnica y arquitectura.
-- `tests/`: pruebas automatizadas.
-- `evidencias/`: resultados de las pruebas realizadas.
-- `migrations/`: scripts de migración de la base de datos.
-- `docker-compose.yml`: configuración de los servicios Docker.
+Los cambios se registran mediante commits con mensajes descriptivos. Las Pull Requests y revisiones deben representar contribuciones reales de los integrantes del equipo.
 
-Esta organización facilita el mantenimiento y la separación de responsabilidades del proyecto.
+---
 
-## Versión del proyecto
+## 📄 Documentación adicional
 
-**Proyecto:** VigíaRío Iquitos
+- [Arquitectura del proyecto](docs/arquitectura-vigiario.md)
+- [Instalación y seguridad](docs/instalacion-seguridad.md)
+- [Diagrama de base de datos](db/DER.md)
+- [Colección Postman](api/docs/VigiaRio.postman_collection.json)
+- [Evidencia de pruebas](evidencias/resultado-pruebas.txt)
 
-**Versión:** 1.0.0
+---
 
-Esta versión reúne la aplicación web, la API REST, la base de datos MySQL, la configuración Docker y la documentación técnica del sistema.
-
-### Control de versiones
-
-El código fuente se administra mediante Git y GitHub. Los cambios se registran mediante commits con mensajes descriptivos y convencionales.
-
-La versión estable del proyecto se identifica mediante la etiqueta Git `v1.0.0`, cuando esta se encuentre creada en el repositorio.
+**VigíaRío Iquitos — Plataforma de monitoreo y gestión de incidencias.**
