@@ -154,3 +154,19 @@ La API de VigíaRío organiza sus funcionalidades para facilitar la consulta y a
 
 ### Recomendación
 Consultar los registros de Docker Compose para identificar el servicio que presenta el problema. No publicar archivos `.env`, contraseñas ni tokens.
+
+## Configuración de variables de entorno
+
+La configuración de VigíaRío utiliza variables de entorno para separar los parámetros de ejecución del código fuente.
+
+### Consideraciones
+
+- Configurar las credenciales de MySQL mediante variables de entorno.
+- Definir la clave secreta utilizada para firmar los tokens.
+- Configurar los puertos y direcciones de los servicios.
+- Mantener los valores sensibles fuera del repositorio.
+- Utilizar `.env.example` como referencia de configuración cuando esté disponible.
+
+### Seguridad
+
+No subir archivos `.env` a GitHub. No compartir claves secretas, contraseñas ni tokens. Antes de publicar cambios, comprobar que los archivos sensibles estén excluidos mediante `.gitignore`.
