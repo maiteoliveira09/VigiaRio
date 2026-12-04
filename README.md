@@ -170,3 +170,18 @@ La configuración de VigíaRío utiliza variables de entorno para separar los pa
 ### Seguridad
 
 No subir archivos `.env` a GitHub. No compartir claves secretas, contraseñas ni tokens. Antes de publicar cambios, comprobar que los archivos sensibles estén excluidos mediante `.gitignore`.
+
+## Organización del proyecto
+
+El repositorio VigíaRío utiliza una estructura organizada por componentes:
+
+- `api/`: aplicación backend y servicios REST.
+- `web/`: aplicación frontend.
+- `db/`: scripts SQL y modelo de datos.
+- `docs/`: documentación técnica y arquitectura.
+- `tests/`: pruebas automatizadas.
+- `evidencias/`: resultados de las pruebas realizadas.
+- `migrations/`: scripts de migración de la base de datos.
+- `docker-compose.yml`: configuración de los servicios Docker.
+
+Esta organización facilita el mantenimiento y la separación de responsabilidades del proyecto.
