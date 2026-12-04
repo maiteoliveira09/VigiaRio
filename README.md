@@ -32,3 +32,21 @@ La API compara `nivel_m - cota_m` por sector del río. Roja >= 0; naranja >= -0.
 
 ## Importante
 Los usuarios semilla deben tener hashes bcrypt válidos. No se deben publicar `.env`, contraseñas ni tokens. Los PR y revisiones de Git deben corresponder a trabajo real del equipo.
+
+## Ejecución de pruebas de API
+
+Con Docker y la API en funcionamiento, ejecutar desde la carpeta `api`:
+
+```powershell
+npm test
+```
+
+Las pruebas comprueban:
+- Disponibilidad de la API.
+- Rechazo del acceso a alertas sin autenticación.
+- Inicio de sesión.
+- Consulta de sectores y lecturas.
+- Consulta de alertas y reportes.
+- Estadísticas y usuarios.
+
+El resultado se registra en `evidencias/resultado-pruebas.txt`.
