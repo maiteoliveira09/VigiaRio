@@ -50,3 +50,29 @@ Las pruebas comprueban:
 - Estadísticas y usuarios.
 
 El resultado se registra en `evidencias/resultado-pruebas.txt`.
+
+## Pruebas de API con Postman
+
+El proyecto incluye una colección de solicitudes para probar los servicios de VigíaRío.
+
+**Ubicación de la colección:**
+
+`api/docs/VigiaRio.postman_collection.json`
+
+### Cómo importar la colección
+
+1. Abrir Postman.
+2. Seleccionar la opción Import.
+3. Buscar el archivo `api/docs/VigiaRio.postman_collection.json`.
+4. Confirmar la importación.
+5. Ejecutar las solicitudes disponibles.
+
+### Recomendaciones
+
+- Iniciar los servicios del proyecto antes de realizar las solicitudes.
+- Utilizar el inicio de sesión para obtener el token de autenticación.
+- Enviar el token mediante el encabezado `Authorization: Bearer`.
+- Comprobar las respuestas de la API y los códigos HTTP.
+- No compartir contraseñas ni tokens de acceso.
+
+La colección permite realizar pruebas manuales de los servicios disponibles sin modificar el código fuente.
