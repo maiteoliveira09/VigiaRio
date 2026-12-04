@@ -105,3 +105,27 @@ Los scripts de la base de datos se encuentran en la carpeta `db`:
 - `03_views.sql`: creación de vistas para consultas y reportes.
 
 El diagrama de relaciones se encuentra en `db/DER.md`.
+
+## Módulos y servicios de la API
+
+La API de VigíaRío organiza sus funcionalidades para facilitar la consulta y administración de la información.
+
+### Servicios disponibles
+
+| Módulo | Funcionalidad |
+|---|---|
+| Salud | Verificar la disponibilidad de la API |
+| Autenticación | Inicio de sesión y acceso mediante token |
+| Sectores | Consultar los sectores registrados |
+| Lecturas | Consultar mediciones del nivel del río |
+| Alertas | Consultar alertas con acceso autenticado |
+| Reportes | Consultar reportes registrados |
+| Estadísticas | Consultar información resumida |
+| Usuarios | Consultar usuarios del sistema |
+
+### Seguridad
+
+- Las rutas protegidas requieren autenticación.
+- El token se envía mediante `Authorization: Bearer`.
+- El acceso a las funcionalidades debe respetar los permisos definidos por roles.
+- Las credenciales y los secretos se configuran mediante variables de entorno.
