@@ -1,1 +1,12 @@
+﻿PRUEBAS DE VIGIARIO
+[OK] API y salud
+[OK] Alertas bloquea acceso sin autenticacion
+[OK] Inicio de sesión
+[OK] GET sectores
+[OK] GET lecturas
+[OK] GET alertas?activa=true
+[OK] GET reportes?page=1&limit=50
+[OK] GET estadisticas
+[OK] GET usuarios
+
 RESULTADO: TODAS LAS PRUEBAS PASARON
