@@ -185,3 +185,17 @@ El repositorio VigíaRío utiliza una estructura organizada por componentes:
 - `docker-compose.yml`: configuración de los servicios Docker.
 
 Esta organización facilita el mantenimiento y la separación de responsabilidades del proyecto.
+
+## Versión del proyecto
+
+**Proyecto:** VigíaRío Iquitos
+
+**Versión:** 1.0.0
+
+Esta versión reúne la aplicación web, la API REST, la base de datos MySQL, la configuración Docker y la documentación técnica del sistema.
+
+### Control de versiones
+
+El código fuente se administra mediante Git y GitHub. Los cambios se registran mediante commits con mensajes descriptivos y convencionales.
+
+La versión estable del proyecto se identifica mediante la etiqueta Git `v1.0.0`, cuando esta se encuentre creada en el repositorio.
