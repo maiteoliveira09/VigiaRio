@@ -129,3 +129,28 @@ La API de VigíaRío organiza sus funcionalidades para facilitar la consulta y a
 - El token se envía mediante `Authorization: Bearer`.
 - El acceso a las funcionalidades debe respetar los permisos definidos por roles.
 - Las credenciales y los secretos se configuran mediante variables de entorno.
+
+## Solución de problemas frecuentes
+
+### Docker no inicia
+- Verificar que Docker Desktop esté abierto.
+- Comprobar que los contenedores estén disponibles.
+- Revisar los mensajes de error de Docker Compose.
+
+### La API no responde
+- Verificar que el servicio API esté iniciado.
+- Comprobar la conexión con la base de datos.
+- Revisar las variables de entorno y los registros del servicio.
+
+### Error de autenticación
+- Comprobar que las credenciales sean correctas.
+- Verificar que el token enviado no haya expirado.
+- Utilizar el encabezado `Authorization: Bearer` en las rutas protegidas.
+
+### El frontend no carga
+- Comprobar que el servicio web esté iniciado.
+- Revisar la configuración de conexión con la API.
+- Consultar los registros del contenedor web.
+
+### Recomendación
+Consultar los registros de Docker Compose para identificar el servicio que presenta el problema. No publicar archivos `.env`, contraseñas ni tokens.
