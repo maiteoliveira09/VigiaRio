@@ -76,3 +76,32 @@ El proyecto incluye una colección de solicitudes para probar los servicios de V
 - No compartir contraseñas ni tokens de acceso.
 
 La colección permite realizar pruebas manuales de los servicios disponibles sin modificar el código fuente.
+
+## Modelo de base de datos
+
+VigíaRío utiliza MySQL para almacenar la información del monitoreo y la gestión de reportes.
+
+### Estructura principal
+
+- **usuarios:** almacena las cuentas de acceso y sus roles.
+- **sectores:** registra los sectores de monitoreo y su ubicación.
+- **lecturas_nivel:** almacena las mediciones del nivel del río.
+- **reportes:** registra las incidencias comunicadas por los usuarios.
+- **alertas:** almacena las alertas generadas por el sistema.
+
+### Relaciones
+
+- Un sector puede tener muchas lecturas del nivel del río.
+- Un sector puede tener muchos reportes.
+- Los usuarios pueden registrar reportes.
+- Las alertas se relacionan con la información de monitoreo.
+
+### Archivos SQL
+
+Los scripts de la base de datos se encuentran en la carpeta `db`:
+
+- `01_schema.sql`: creación de la estructura de la base de datos.
+- `02_seed.sql`: inserción de datos iniciales.
+- `03_views.sql`: creación de vistas para consultas y reportes.
+
+El diagrama de relaciones se encuentra en `db/DER.md`.
